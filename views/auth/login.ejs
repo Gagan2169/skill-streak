@@ -1,0 +1,10 @@
+<%- include('../partials/head', {title:'Log in'}) %>
+<div class="auth"><h1>Welcome back</h1>
+<form data-api="/api/auth/login" data-method="POST">
+  <label>Email<input type="email" name="email" required></label>
+  <label>Password<input type="password" name="password" required></label>
+  <p class="msg" role="alert"></p>
+  <button class="btn">Log in</button>
+</form>
+<p>New here? <a href="/register">Create an account</a></p></div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/head', {title:'Settings'}) %>
+<%- include('../partials/nav', {active:'settings'}) %>
+<header class="page-heading">
+  <p class="eyebrow">Step 2 of 2 · Telegram connection</p>
+  <h1>Connect your daily coach</h1>
+  <p class="muted">Link Telegram to receive your daily question and unlock your practice dashboard.</p>
+</header>
+<% if (!profileComplete) { %><section class="card notice"><b>Complete your learning profile first.</b><p class="muted">Add at least one skill, choose your preferred language, and save your preferences.</p><a class="btn" href="/profile">Finish profile</a></section><% } %>
+<% if (profileComplete) { %>
+<section class="card"><h2>Telegram connection</h2>
+<% if (user.telegramChatId) { %>
+  <p class="done"><span class="status-dot"></span> Telegram is connected. Your daily question will arrive here.</p>
+  <form data-api="/api/profile" data-method="PUT"><label class="inline"><input type="checkbox" name="telegramEnabled" <%= user.notificationPreferences.telegram ? 'checked' : '' %>> Send me the daily challenge on Telegram</label><button class="btn ghost">Save</button><p class="msg"></p></form>
+  <button class="btn ghost" data-post="/api/telegram/unlink">Disconnect</button><p class="msg"></p>
+<% } else if (!telegramReady) { %>
+  <p class="warn">Telegram is not configured on this server yet. The administrator must add <code>TELEGRAM_BOT_TOKEN</code> and restart the app before you can connect.</p>
+<% } else { %>
+  <ol class="steps"><li>Open <b>@<%= botName || 'your bot' %></b> in Telegram and press Start.</li><li>Generate a one-time link code below.</li><li>Send <code>/link CODE</code> to the bot, then return here.</li></ol>
+  <button class="btn" data-post="/api/telegram/link/start">Generate secure link code</button><p class="msg code" role="status"></p>
+<% } %></section>
+<% if (user.telegramChatId && profileComplete) { %><section class="card setup-next"><div><p class="eyebrow">All set</p><h2>Your questions are ready</h2><p class="muted">Your first question will match the skills, level and goals in your profile.</p></div><a class="btn" href="/dashboard">Open dashboard</a></section><% } %>
+<% } %>
+<section class="card"><h2>Account</h2><p class="muted"><%= user.name %> · <%= user.email %></p></section>
+</main></div>
+<%- include('../partials/foot') %>

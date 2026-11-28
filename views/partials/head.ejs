@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> · Skill Streak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<script>if (!sessionStorage.getItem('skill-streak-intro')) { sessionStorage.setItem('skill-streak-intro', 'shown'); document.documentElement.classList.add('show-loader'); }</script>
+</head><body>
+<div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
+  <div class="loader-mark">S<span>.</span></div><div class="loader-ring"></div><p>Preparing your learning space</p>
+</div>
