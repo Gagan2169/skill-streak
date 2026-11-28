@@ -1,0 +1,11 @@
+<div class="app">
+<aside class="side">
+  <a class="brand" href="/dashboard">Skill<b>Streak</b></a>
+  <nav>
+    <% [['dashboard','/dashboard','Dashboard'],['profile','/profile','Skills & goals'],['history','/history','History'],['settings','/settings','Telegram & settings']].forEach(l => { %>
+      <a href="<%= l[1] %>" class="<%= active === l[0] ? 'on' : '' %>"><%= l[2] %></a>
+    <% }) %>
+  </nav>
+  <button class="ghost" data-post="/api/auth/logout" data-redirect="/">Log out</button>
+</aside>
+<main>

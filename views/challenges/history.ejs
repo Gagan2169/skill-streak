@@ -1,0 +1,17 @@
+<%- include('../partials/head', {title:'History'}) %>
+<%- include('../partials/nav', {active:'history'}) %>
+<h1>Challenge history</h1>
+<form class="row card" method="GET" action="/history">
+  <label>Topic<select name="topic"><option value="">All</option><% topics.forEach(t => { %><option <%= q.topic===t?'selected':'' %>><%= t %></option><% }) %></select></label>
+  <label>Difficulty<select name="difficulty"><option value="">All</option><% ['Beginner','Intermediate','Advanced'].forEach(t => { %><option <%= q.difficulty===t?'selected':'' %>><%= t %></option><% }) %></select></label>
+  <label>Status<select name="status"><option value="">All</option><option value="completed" <%= q.status==='completed'?'selected':'' %>>Completed</option><option value="assigned" <%= q.status==='assigned'?'selected':'' %>>Not completed</option></select></label>
+  <button class="btn">Filter</button>
+</form>
+<% if (!rows.length) { %><div class="card"><p class="muted">No challenges match. Open the dashboard to get today's problem.</p></div><% } else { %>
+<div class="tablewrap"><table><thead><tr><th>Challenge</th><th>Topic</th><th>Difficulty</th><th>Assigned</th><th>Status</th><th>Completed</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><a href="<%= r.challengeId.problemUrl %>" target="_blank" rel="noopener"><%= r.challengeId.title %></a></td><td><%= r.challengeId.topic %></td>
+<td><span class="pill <%= r.challengeId.difficulty %>"><%= r.challengeId.difficulty %></span></td><td><%= r.assignedDate %></td>
+<td><%= r.status === 'completed' ? '✅ Completed' : '⬜ Open' %></td><td><%= r.completedAt ? new Date(r.completedAt).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'}) : '—' %></td></tr><% }) %>
+</tbody></table></div><% } %>
+</main></div>
+<%- include('../partials/foot') %>

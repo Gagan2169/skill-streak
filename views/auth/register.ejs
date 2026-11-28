@@ -1,0 +1,13 @@
+<%- include('../partials/head', {title:'Create account'}) %>
+<div class="auth"><h1>Create your account</h1>
+<form data-api="/api/auth/register" data-method="POST">
+  <label>Full name<input name="name" required minlength="2"></label>
+  <label>Email<input type="email" name="email" required></label>
+  <label>Password (8+ characters)<input type="password" name="password" required minlength="8"></label>
+  <label>Experience level<select name="experienceLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+  <p class="msg" role="alert"></p>
+  <button class="btn">Create account</button>
+</form>
+<p class="muted">Next, add skills from your resume or enter them manually, then connect Telegram to start your daily practice.</p>
+<p>Already have an account? <a href="/login">Log in</a></p></div>
+<%- include('../partials/foot') %>

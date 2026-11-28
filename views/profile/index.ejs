@@ -1,0 +1,41 @@
+<%- include('../partials/head', {title:'Build your profile'}) %>
+<%- include('../partials/nav', {active:'profile'}) %>
+<header class="page-heading">
+  <p class="eyebrow">Step 1 of 2 · Your learning profile</p>
+  <h1>Make practice yours</h1>
+  <p class="muted">Add your skills and preferences first. Your questions will be selected to fit your goals and level.</p>
+</header>
+<section class="card import-card">
+  <div><p class="eyebrow">Fast setup</p><h2>Import your resume</h2>
+    <p class="muted">Upload a text-based PDF resume to detect your skills, programming language, role and experience level. It is processed in memory and never stored. Scanned or password-protected PDFs are not supported.</p></div>
+  <form data-api="/api/profile/import-resume" data-method="POST" data-reload data-file-upload>
+    <label>Resume PDF<input type="file" name="resumePdf" accept=".pdf,application/pdf" required></label>
+    <p class="field-note">PDF only · Up to 5 MB</p>
+    <button class="btn">Import resume</button><p class="msg" role="status"></p>
+  </form>
+</section>
+<section class="card"><h2>Your preferences</h2>
+<form data-api="/api/profile" data-method="PUT" data-reload>
+  <div class="form-grid">
+    <label>Learning goal<select name="learningGoal"><% ['Coding interview preparation','Data Structures and Algorithms','Backend development','General programming improvement'].forEach(g => { %><option <%= user.learningGoal===g?'selected':'' %>><%= g %></option><% }) %></select></label>
+    <label>Experience level<select name="experienceLevel"><% ['Beginner','Intermediate','Advanced'].forEach(g => { %><option <%= user.experienceLevel===g?'selected':'' %>><%= g %></option><% }) %></select></label>
+    <label>Preferred language<input name="preferredLanguage" value="<%= user.preferredLanguage === 'Not specified' ? '' : user.preferredLanguage %>" placeholder="e.g. Python" required></label>
+    <label>Current role <span class="optional">(optional)</span><input name="roleTitle" value="<%= user.roleTitle || '' %>" placeholder="e.g. Backend developer" maxlength="160"></label>
+  </div>
+  <button class="btn">Save preferences</button><p class="msg" role="status"></p>
+</form></section>
+<section class="card"><div class="section-heading"><div><h2>Your skills</h2><p class="muted">Choose topics you want to practice. Matching topics are recommended more often.</p></div></div>
+  <div id="skills"><% user.skills.forEach(s => { %>
+    <div class="skill"><input value="<%= s.name %>" aria-label="Skill name"><select aria-label="Level"><% ['Beginner','Intermediate','Advanced'].forEach(l => { %><option <%= s.level===l?'selected':'' %>><%= l %></option><% }) %></select><button type="button" class="ghost" data-remove>Remove</button></div>
+  <% }) %></div>
+  <% if (!user.skills.length) { %><p class="muted" id="emptySkills">No skills yet. Add your first one.</p><% } %>
+  <div class="actions"><button type="button" class="btn ghost" id="addSkill">Add skill</button>
+  <button type="button" class="btn" id="saveSkills">Save skills</button></div><p class="msg" id="skillsMsg" role="status"></p>
+</section>
+<section class="card setup-next">
+  <div><p class="eyebrow">Next step</p><h2><%= profileComplete ? 'Your profile is ready' : 'Finish your profile' %></h2>
+    <p class="muted"><%= profileComplete ? 'Connect Telegram to unlock your first personalized daily question.' : 'Save at least one skill and a preferred programming language to continue.' %></p></div>
+  <a class="btn <%= profileComplete ? '' : 'disabled' %>" href="<%= profileComplete ? '/settings' : '#skills' %>" <%= profileComplete ? '' : 'aria-disabled="true"' %>><%= profileComplete ? 'Connect Telegram' : 'Complete the fields above' %></a>
+</section>
+</main></div>
+<%- include('../partials/foot') %>

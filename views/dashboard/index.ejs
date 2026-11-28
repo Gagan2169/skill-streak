@@ -1,0 +1,125 @@
+<%- include('../partials/head', {title:'Dashboard'}) %>
+<%- include('../partials/nav', {active:'dashboard'}) %>
+<header class="page-heading dashboard-heading">
+  <div>
+    <p class="eyebrow">YOUR DAILY PRACTICE</p>
+    <h1>Welcome back, <%= user.name.split(' ')[0] %></h1>
+    <p class="muted"><%= user.learningGoal %> · <%= user.preferredLanguage %> · <%= user.experienceLevel %></p>
+  </div>
+</header>
+
+<% if (!d) { %>
+  <section class="card warn"><h2>Today's question isn't ready</h2><p><%= error %></p><a class="btn ghost" href="/profile">Review your profile</a></section>
+<% } else { const s = d.stats, t = d.today, c = t.challengeId; %>
+<section class="card today">
+  <div class="today-topline"><p class="eyebrow">TODAY'S QUESTION</p><span class="today-date"><%= t.assignedDate %></span></div>
+  <div class="today-main">
+    <div>
+      <h2 class="today-title"><%= c.title %></h2>
+      <div class="today-meta">
+        <span class="pill"><%= c.topic %></span>
+        <span class="pill <%= c.difficulty %>"><%= c.difficulty %></span>
+        <span class="time-estimate"><%= c.estimatedMinutes %> min</span>
+      </div>
+    </div>
+    <a class="btn ghost problem-link" href="<%= c.problemUrl %>" target="_blank" rel="noopener">
+      Open problem <%- include('../partials/icon', {name:'arrow-up-right', className:'inline-icon'}) %>
+    </a>
+  </div>
+  <div class="today-bottom">
+    <% if (t.status === 'completed') { %>
+      <p class="done completion-note"><%- include('../partials/icon', {name:'check', className:'inline-icon'}) %> Completed. Your progress is saved for today.</p>
+    <% } else { %>
+      <div class="completion-controls">
+        <label class="inline" for="feedback">Difficulty feedback
+          <select id="feedback"><option value="ok">About right</option><option value="too_easy">Too easy</option><option value="too_hard">Too hard</option></select>
+        </label>
+        <button class="btn" data-post="/api/challenges/<%= t._id %>/complete" data-feedback-from="#feedback">
+          <%- include('../partials/icon', {name:'check', className:'inline-icon'}) %> Mark complete
+        </button>
+      </div>
+      <p class="muted completion-caption">Completion is self-reported; solutions are not automatically checked.</p>
+    <% } %>
+    <p class="msg" role="status"></p>
+  </div>
+</section>
+
+<section class="stats dashboard-stats" aria-label="Practice statistics">
+  <article class="stat hot">
+    <span class="stat-icon"><%- include('../partials/icon', {name:'flame'}) %></span>
+    <span class="stat-value"><%= s.currentStreak %></span>
+    <span class="stat-label">Current streak</span>
+  </article>
+  <article class="stat">
+    <span class="stat-icon"><%- include('../partials/icon', {name:'trophy'}) %></span>
+    <span class="stat-value"><%= s.longestStreak %></span>
+    <span class="stat-label">Longest streak</span>
+  </article>
+  <article class="stat">
+    <span class="stat-icon"><%- include('../partials/icon', {name:'check'}) %></span>
+    <span class="stat-value"><%= s.totalCompletedChallenges %></span>
+    <span class="stat-label">Questions completed</span>
+  </article>
+  <article class="stat">
+    <span class="stat-icon"><%- include('../partials/icon', {name:'calendar'}) %></span>
+    <span class="stat-value"><%= s.totalActiveDays %></span>
+    <span class="stat-label">Active days</span>
+  </article>
+</section>
+
+<section class="dashboard-panels">
+  <article class="card dashboard-panel">
+    <div class="panel-heading">
+      <div><p class="eyebrow">YOUR PROGRESS</p><h2>Recently completed</h2></div>
+      <a class="text-link" href="/history">View history <%- include('../partials/icon', {name:'arrow-up-right', className:'inline-icon'}) %></a>
+    </div>
+    <% if (!d.recentCompleted.length) { %>
+      <div class="empty-state"><%- include('../partials/icon', {name:'layers', className:'empty-icon'}) %><p>No completed questions yet. Finish today's question to start your history.</p></div>
+    <% } else { %>
+      <div class="completed-list">
+        <% d.recentCompleted.forEach(r => { %>
+          <div class="completed-row">
+            <span class="completed-mark"><%- include('../partials/icon', {name:'check', className:'inline-icon'}) %></span>
+            <div class="completed-info"><strong><%= r.challengeId.title %></strong><span><%= r.challengeId.topic %> · <%= r.assignedDate %></span></div>
+            <span class="completed-status">Done</span>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </article>
+
+  <article class="card dashboard-panel">
+    <div class="panel-heading">
+      <div><p class="eyebrow">PERSONALIZED FOR YOU</p><h2>Your learning focus</h2></div>
+      <a class="text-link" href="/profile">Edit profile</a>
+    </div>
+    <dl class="focus-details">
+      <div><dt>Learning goal</dt><dd><%= user.learningGoal %></dd></div>
+      <div><dt>Preferred language</dt><dd><%= user.preferredLanguage %></dd></div>
+      <div><dt>Experience level</dt><dd><%= user.experienceLevel %></dd></div>
+    </dl>
+    <div class="focus-skills">
+      <h3>Practice topics</h3>
+      <div class="skill-tags">
+        <% user.skills.slice(0, 8).forEach(skill => { %><span class="skill-tag"><%= skill.name %><small><%= skill.level %></small></span><% }) %>
+        <% if (user.skills.length > 8) { %><span class="skill-tag more-skills">+<%= user.skills.length - 8 %> more</span><% } %>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="grid dashboard-breakdown">
+  <article class="card">
+    <p class="eyebrow">WHAT YOU PRACTICE</p><h2>Questions by topic</h2>
+    <% const topics = Object.entries(s.topicStatistics); if (!topics.length) { %><p class="muted">Topic insights will appear after your first completion.</p><% } %>
+    <% topics.forEach(([topic, count]) => { %><div class="bar"><span><%= topic %></span><i style="width:<%= Math.min(100, count * 20) %>%"></i><b><%= count %></b></div><% }) %>
+  </article>
+  <article class="card">
+    <p class="eyebrow">YOUR CHALLENGE LEVEL</p><h2>Questions by difficulty</h2>
+    <% const levels = Object.entries(s.difficultyStatistics); if (!levels.length) { %><p class="muted">Difficulty insights will appear after your first completion.</p><% } %>
+    <% levels.forEach(([level, count]) => { %><div class="bar"><span><%= level %></span><i style="width:<%= Math.min(100, count * 20) %>%"></i><b><%= count %></b></div><% }) %>
+  </article>
+</section>
+<% } %>
+</main></div>
+<%- include('../partials/foot') %>
